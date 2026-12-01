@@ -1,70 +1,57 @@
-# Getting Started with Create React App
+# Multi-Stage Dockerfile
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## What is a Multi-Stage Dockerfile?
 
-## Available Scripts
+A multi-stage Dockerfile allows us to use multiple `FROM` instructions in a single Dockerfile.
 
-In the project directory, you can run:
+Each `FROM` instruction starts a new build stage. We can use different base images and perform different tasks in each stage.
 
-### `npm start`
+## Why Do We Use Multi-Stage Dockerfiles?
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+For applications like React, we need Node.js, npm, dependencies, and build tools to build the application.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+However, these tools are not required to serve the final production application.
 
-### `npm test`
+Carrying all these dependencies and development tools into the final Docker image increases its size unnecessarily.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+To avoid this, we use multi-stage builds to create a smaller and more efficient final Docker image.
 
-### `npm run build`
+## How Does It Work?
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+We divide the Dockerfile into two stages:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Stage 1: Build Stage
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- Use a Node.js base image.
+- Install npm dependencies.
+- Copy the application source code.
+- Build the React application using `npm run build`.
+- Generate production-ready static files inside the `build` folder.
 
-### `npm run eject`
+### Stage 2: Production Stage
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+- Use an Nginx web server as the base image.
+- Copy only the generated production files from Stage 1.
+- Serve the React application using Nginx.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+We don't need to carry Node.js, npm, `node_modules`, or development tools into the final image.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Application Output
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+The React application running successfully inside a Docker container using Nginx.
 
-## Learn More
+![React Application Output](screenshots/multistagecontainerapp_ss.png)
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Image and Container Output
+![React Application Output](screenshots/multistagecontainer_image_ss.png)
+![React Application Output](screenshots/multistagecontainer_container_ss.png)
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Benefits of Multi-Stage Builds
 
-### Code Splitting
+- Reduces the final Docker image size.
+- Keeps unnecessary build tools and dependencies out of the production image.
+- Improves deployment efficiency.
+- Helps create cleaner production images.
+- Separates the application build environment from the production runtime environment.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+**Key Takeaway:** Multi-stage builds allow us to use all the tools required to build an application without including all those tools in the final production image.
